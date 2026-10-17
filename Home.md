@@ -1,1 +1,1 @@
-Welcome to the Glass-Order-Management-Sys wiki!
+Designing a centralized website that manages customer glass orders for a glass manufacturing company.
