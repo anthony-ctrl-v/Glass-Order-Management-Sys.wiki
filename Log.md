@@ -83,12 +83,14 @@ Confirmed the following implementation baseline:
 - **Checklist audit and staff:** Authorized checklist edits are allowed at any time and record who, when, reason, action, affected step, and old/new values. Staff have display name, unique work login/email, active status, one role (Administrator, Production Staff, or Supervisor), and may be associated with multiple departments. Scans and audit records reference staff IDs.
 - **Deferred:** Actual packing/shipping records and shipped status, order-completion records, backorders, and notification recipients require later requirements work. The initial scope does include department queues, delay flags, and calculated “ready to ship.”
 
+The first implementation milestone was completed on a dedicated branch with the agreed React/TypeScript, Express/TypeScript, PostgreSQL, and Prisma stack. It delivers customer/default-contact management and order/order-item entry, including editable customer defaults, per-order address and shipping-contact snapshots, generated order numbers, saved prices, calculated totals, and order status updates.
+
 ### What We Decided
 
-The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. The baseline is ready to implement after checking the existing application architecture and database conventions. The deferred workflows will be designed and implemented separately; no schema or application code has been implemented as part of this requirements discussion.
+The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. Milestone 1 passed the TypeScript builds, five unit tests, Prisma schema validation, initial migration comparison, and dependency audit (zero reported vulnerabilities). API health and frontend HTTP checks passed, and a mocked browser flow successfully created and displayed an order. Database-backed migration/CRUD verification remains pending because the implementation environment has no PostgreSQL server or configured database URL. Deferred workflows will be designed and implemented separately.
 
 ### Related Work
 
-- Issue: `AGENT-LOG.md` Issue #010 — Relational Schema Requirements Review
-- Commit or tag: None
+- Issue: `AGENT-LOG.md` Issue #011 — Milestone 1: Customers and Orders
+- Commit or tag: `5f48051` — Milestone 1 implementation; `714a81a` — Ignore generated TypeScript metadata
 - Pull request: None
