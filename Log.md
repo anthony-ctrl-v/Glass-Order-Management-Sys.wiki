@@ -87,7 +87,7 @@ The first implementation milestone was completed on a dedicated branch with the 
 
 ### What We Decided
 
-The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. Milestone 1 passed the TypeScript builds, five unit tests, Prisma schema validation, initial migration comparison, and dependency audit (zero reported vulnerabilities). API health and frontend HTTP checks passed, and a mocked browser flow successfully created and displayed an order. Database-backed migration/CRUD verification remains pending because the implementation environment has no PostgreSQL server or configured database URL. Deferred workflows will be designed and implemented separately.
+The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. Milestone 1 passed the TypeScript builds, five unit tests, Prisma schema validation, migration comparison, and dependency audit (zero reported vulnerabilities). After setting up local PostgreSQL 16, the initial migration and live customer/order CRUD were verified, including address/contact snapshots and calculated totals; temporary test records were removed. The local development database and app are now available for user verification. Deferred workflows will be designed and implemented separately.
 
 ### Related Work
 
