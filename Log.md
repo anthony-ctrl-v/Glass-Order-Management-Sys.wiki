@@ -41,3 +41,54 @@ Material repository work should be summarized in the current week’s entry in t
 - Issue: #007 — Agent Weekly Log Instruction
 - Commit or tag: `be504f5`
 - Pull request: None
+
+## 2026-10-31 — Order and Production Tracking Requirements
+
+### What We Tried
+
+Captured initial requirements for a PostgreSQL relational model covering customers, orders, glass specifications, pane-level production, and department handoffs.
+
+### What Happened
+
+This was the first day of a two-day requirements-definition effort (October 31–November 1). The user described order items as a specific glass make plus quantity, with individually tracked physical units and panes. Pane checklists and timestamped department events should drive readiness, pickup queues, and readable production status.
+
+### What We Decided
+
+Continue clarifying the schema before implementation. See the November 1 entry for the completed working baseline and explicitly deferred features.
+
+### Related Work
+
+- Issue: `AGENT-LOG.md` Issue #009 — Order and Production Tracking Requirements
+- Commit or tag: None
+- Pull request: None
+
+## 2026-11-01 — Relational Schema Requirements Review
+
+### What We Tried
+
+Completed the second day of requirements clarification and consolidated the proposed PostgreSQL relational schema and production workflow with the user.
+
+### What Happened
+
+Confirmed the following implementation baseline:
+
+- **Customer and Order:** A business Customer stores its legal name, general phone/email, default billing/shipping addresses, and one default contact (name, phone, email, optional role/title and notes). An Order references the Customer, has an automatically generated order number, created/due dates, and lifecycle status separate from production. Orders snapshot both addresses and copy the default contact into editable order-specific shipping-contact fields.
+- **Order Item:** One glass make/specification per line, with a stable line number, finished-unit quantity, saved unit price, calculated line total, and order total derived from lines.
+- **Glass specifications:** One Glass Unit specification per Order Item stores overall width/height in inches, construction type (monolithic, insulated, laminated, or laminated-insulated), and optional notes. A changeable 12 × 12-inch form prefill is acceptable. Pane specifications are positioned exterior-to-interior and store glass product, numeric-inch thickness/dimensions displayed as fractions, heat treatment (none/tempered/heat strengthened), holes yes/no, and edge work (none/flat polish/bevel, with both work types selectable). Glass products come from an editable catalog with name, optional manufacturer/description, and active flag.
+- **Surfaces and treatments:** Pane Side A faces exterior and Side B faces interior; unit-wide surface numbers are calculated. Surfaces may have multiple treatments from an editable catalog. Treatment catalog entries have active and facility-work-required flags; each required treatment produces a separate checklist step.
+- **Interlayers and cavities:** Interlayers belong to the Glass Unit specification and link the two adjacent pane specifications. Multiple interlayer sheets per gap are allowed and sequenced; each stores editable material/color, decimal-inch thickness, and optional free-text brand. There is exactly one Insulating Cavity per adjacent-pane gap, linked to its bordering panes, with editable spacer type/color, numeric-inch width displayed as a fraction, and gas-filled yes/no. Spacer and interlayer colors have separate catalogs.
+- **Physical units and panes:** One Physical Glass Unit is created per unit in the ordered quantity, with barcode `order_number-item_line_number-unit_number`. One Physical Pane per position in each physical unit links to the pane specification and physical unit; its barcode is `order_number-item_line_number-unit_number-pane_position`. Panes in identical units are tracked independently. The unit view shows overall readiness and every pane’s current status/department.
+- **Departments and checklist steps:** Editable departments are Cutting, Tempering/Heatstrength, Edge Work, Drilling for Holes, Sandblast, Painting, Lamination, and Insulation. Step types have a default department and configurable delay threshold. Checklists are generated from order specifications before production and preserved when setup defaults change; pane steps and unit-level lamination/insulation steps are separate. No configurable rule-builder is needed initially. Pane sequence: cutting; optional heat treatment; optional holes; required non-paint surface treatments; selected edge work; optional painting. Unit assembly follows pane work; laminated-insulated units laminate before insulation.
+- **Production scans and readiness:** Each checklist step has timestamped `staged`, `in_progress`, and `ready` scans that reference an employee. The next department’s queue shows ready work; the receiving department scans it staged at pickup. Delay flags appear on department queues when a step remains staged/in progress past its threshold, counted in Monday–Friday working days (holidays ignored initially), with the timer reset on every status scan. Required pane and unit steps determine displayed progress and “ready to ship.”
+- **Checklist audit and staff:** Authorized checklist edits are allowed at any time and record who, when, reason, action, affected step, and old/new values. Staff have display name, unique work login/email, active status, one role (Administrator, Production Staff, or Supervisor), and may be associated with multiple departments. Scans and audit records reference staff IDs.
+- **Deferred:** Actual packing/shipping records and shipped status, order-completion records, backorders, and notification recipients require later requirements work. The initial scope does include department queues, delay flags, and calculated “ready to ship.”
+
+### What We Decided
+
+The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. The baseline is ready to implement after checking the existing application architecture and database conventions. The deferred workflows will be designed and implemented separately; no schema or application code has been implemented as part of this requirements discussion.
+
+### Related Work
+
+- Issue: `AGENT-LOG.md` Issue #010 — Relational Schema Requirements Review
+- Commit or tag: None
+- Pull request: None
