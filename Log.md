@@ -85,12 +85,15 @@ Confirmed the following implementation baseline:
 
 The first implementation milestone was completed on a dedicated branch with the agreed React/TypeScript, Express/TypeScript, PostgreSQL, and Prisma stack. It delivers customer/default-contact management and order/order-item entry, including editable customer defaults, per-order address and shipping-contact snapshots, generated order numbers, saved prices, calculated totals, and order status updates.
 
+Work then began on milestone 2 on `milestone/02-glass-specifications`, linked to GitHub issues #5–#9 in the “Glass Products and Specifications” milestone. Added PostgreSQL/Prisma models and a migration for categorized glass catalogs, glass units, ordered panes, two surfaces per pane, surface treatments, sequenced interlayers, and insulating cavities. Added catalog and specification APIs, relationship validation, a catalog manager, and order-item specification views/editors. Pane dimensions, thickness, and cavity width retain numeric-inch values and display approximate inch fractions. The local migration was applied, and a live PostgreSQL API create/update/read flow passed; temporary test data was removed. Production tracking and per-pane checklists remain out of scope for this milestone.
+
 ### What We Decided
 
-The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. Milestone 1 passed the TypeScript builds, five unit tests, Prisma schema validation, migration comparison, and dependency audit (zero reported vulnerabilities). After setting up local PostgreSQL 16, the initial migration and live customer/order CRUD were verified, including address/contact snapshots and calculated totals; temporary test records were removed. The local development database and app are now available for user verification. Deferred workflows will be designed and implemented separately.
+The requirements-definition process took two calendar days, October 31 and November 1, to reach this agreed working structure. Milestone 1 passed the TypeScript builds, five unit tests, Prisma schema validation, migration comparison, and dependency audit (zero reported vulnerabilities). After setting up local PostgreSQL 16, the initial migration and live customer/order CRUD were verified, including address/contact snapshots and calculated totals; temporary test records were removed. Milestone 2 is being tested on its feature branch before its pull request; its API and frontend builds pass, and the API test suite has 11 passing tests. The local development database and app are available for user verification. Deferred production and fulfillment workflows will be designed and implemented separately.
 
 ### Related Work
 
 - Issue: `AGENT-LOG.md` Issue #011 — Milestone 1: Customers and Orders
+- Issue: GitHub #5–#9 — Milestone 2: Glass Products and Specifications
 - Commit or tag: `5f48051` — Milestone 1 implementation; `714a81a` — Ignore generated TypeScript metadata
 - Pull request: None
