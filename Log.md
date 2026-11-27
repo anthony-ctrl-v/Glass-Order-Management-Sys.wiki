@@ -99,3 +99,29 @@ The requirements-definition process took two calendar days, October 31 and Novem
 - Issue: GitHub #5–#9 — Milestone 2: Glass Products and Specifications (closed)
 - Commit or tag: `5f48051` — Milestone 1 implementation; `714a81a` — Ignore generated TypeScript metadata; `b734077` — merge commit for Milestone 2
 - Pull request: #10 — Add Glass Products and Specifications (merged)
+
+## 2026-11-26 — Customer and Order Workflow Follow-ups
+
+### What We Tried
+
+The user tested the current website and identified follow-up improvements across customer management, order creation, and order items.
+
+### What Happened
+
+The user decided not to add a customer-delete button. The current Prisma schema restricts deleting a customer referenced by an order; orders also store address and shipping-contact snapshots. The requested enhancements are to require glass specifications during initial order creation and add order-item pricing/quantity management.
+
+Implemented the first enhancement on `feature/order-create-requires-glass-spec`: each order-item draft now requires an applied glass specification, the create-order API rejects missing specifications, and order items plus their specifications are persisted atomically. The existing glass-unit persistence/catalog validation is shared with the post-creation editor. API tests (20), API/web builds, and `git diff --check` passed. The user created issue #14 and verified the feature. PR #15 was merged into `main`, closing issue #14.
+
+Implemented the second enhancement on `feature/edit-order-item-quantity-pricing`: users can edit quantity and unit price on saved order items, and line/order totals recalculate after saving. The API validates updates and checks item/order ownership. Per user decision, editing is locked for cancelled orders. API tests (22), API/web builds, and `git diff --check` passed; the user confirmed the behavior in the browser. PR #16 was merged into `main`, which closed issue #13.
+
+### What We Decided
+
+The user chose to expand the issue criteria: customer/default-contact management can be recorded as completed, and issues #14 and #13 for initial-order glass specifications and order-item pricing/quantity editing are now merged and closed. The user confirmed the Customers and Orders milestone is at 100%. Editing cancelled orders is not allowed. Physical Tracking is the next milestone, followed by Production Workflow.
+
+### Related Work
+
+- Issue: `AGENT-LOG.md` Issue #015 — Customer and Order Workflow Follow-ups
+- Issue: #14 — Require glass specifications during initial order creation
+- Issue: #13 — Manage order items and calculating pricing (Customers and Orders milestone)
+- Commit or tag: `bb61ef4` (required initial specifications); `feac237` (saved order-item quantity/pricing editing)
+- Pull request: #15 (initial specifications) and #16 (saved order-item editing), both merged
