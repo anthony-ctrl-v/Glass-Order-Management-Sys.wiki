@@ -120,7 +120,9 @@ The user chose to expand the issue criteria: customer/default-contact management
 
 Defined Physical Tracking scope and created issues #18–#20 in that milestone. Physical unit and pane records will be generated only when an OPEN order is explicitly released. Releasing locks all order contents; cancellation remains allowed and keeps tracking records for history. Issue #18 adds the records, issue #19 handles release/generation/locking, and issue #20 displays tracking from order details.
 
-Started issue #18 on `feature/issue-18-physical-unit-pane-records`. Added `PhysicalGlassUnit` and `PhysicalPane` Prisma models and migration `20261127035553_physical_tracking_records`; the migration was applied to the local PostgreSQL database. Prisma validation/client generation, 22 API tests, API/web builds, and `git diff --check` passed. This is data-model work; no browser verification applies.
+Implemented issue #18 on `feature/issue-18-physical-unit-pane-records`. Added `PhysicalGlassUnit` and `PhysicalPane` Prisma models and migration `20261127035553_physical_tracking_records`; the migration was applied to the local PostgreSQL database. Prisma validation/client generation, 22 API tests, API/web builds, and `git diff --check` passed. PR #21 was merged into `main`, closing issue #18.
+
+Started issue #19 on `feature/issue-19-order-release`. Added explicit release for unreleased OPEN orders; release requires at least one item with a saved pane specification and atomically records `releasedAt` while generating the physical units and panes. Identifiers are deterministic from the order number, item line, unit number, and pane position. Order, item, and specification edits are rejected after release, while cancellation remains allowed and preserves tracking records. Released orders cannot be reopened. Prisma validation/client generation, the migration, 26 API tests, API/web builds, and `git diff --check` passed. A direct local API/database check also verified release, generated identifiers, duplicate-release rejection, edit locks, cancellation, and retained units; temporary test data and code were removed. A browser smoke check confirmed the release control renders for an OPEN order, but did not activate it on existing local records. Full browser verification, commit, push, and PR are pending.
 
 ### Related Work
 
@@ -129,4 +131,4 @@ Started issue #18 on `feature/issue-18-physical-unit-pane-records`. Added `Physi
 - Issue: #13 — Manage order items and calculating pricing (Customers and Orders milestone)
 - Issues: #18–#20 — Physical Tracking
 - Commit or tag: `bb61ef4` (required initial specifications); `feac237` (saved order-item quantity/pricing editing)
-- Pull request: #15 (initial specifications) and #16 (saved order-item editing), both merged
+- Pull request: #15 (initial specifications), #16 (saved order-item editing), and #21 (physical tracking records), all merged
