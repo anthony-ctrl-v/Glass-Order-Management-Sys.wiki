@@ -194,3 +194,25 @@ The user chose an explicit catalog flag for identifying painting treatments and 
 - Migration: `20261204004407_automatically_create_checklists`
 - Commit or tag: None
 - Pull request: None
+
+### Issue #27 update — Record Scans and Handoffs
+
+#### What We Tried
+
+Implemented authenticated scans for existing pane and unit identifiers, task status transitions, department permissions, receiving handoffs, persistent scan history, and live updates through Server-Sent Events (SSE). Ran a temporary API/database integration check against the local development database.
+
+#### What Happened
+
+The scan API records the actor, action, identifier, and timestamp, and sets `startedAt` on the task's first scan so order-specific checklist reordering locks once production begins. Production Staff can update only assigned departments; Administrators and Supervisors can update across departments. After prior applicable work is Ready, the previous department may optionally stage the item at the next department; that department confirms Received when ready to work. The existing receive-first path remains available. An authenticated SSE stream broadcasts the order ID after each scan, and connected clients refetch authoritative tracking data; reconnects refresh open tracking views. All 54 API tests, API/web builds, Prisma validation, migration status (11 migrations up to date), `git diff --check`, and integration checks passed. Live API/database integration verified scan attribution, persisted status, department enforcement, both handoff paths, reorder locking, and one scan notifying two separately authenticated SSE clients; temporary records and accounts were removed. Signed-in browser UI testing remains pending.
+
+#### What We Decided
+
+The user chose SSE so scans made from one signed-in account can appear live in other connected tabs/accounts. Notifications carry only an order ID; clients retrieve current data through the authenticated API. The current in-process event hub supports clients connected to one API process; a multi-instance deployment will require shared pub/sub. The user clarified the handoff: the outgoing department can stage an item at the next department, and the receiving department marks it Received when ready to work.
+
+#### Related Work
+
+- Issue: #27 — Record scans and handoffs (Production Workflow milestone)
+- Branch: `feature/issue-27-record-scans-and-handoffs`
+- Migrations: `20261204014217_record_production_scans`, `20261204020534_add_outgoing_handoff_staging`
+- Commit: `5ec985e`
+- Pull request: #34 (merged)
