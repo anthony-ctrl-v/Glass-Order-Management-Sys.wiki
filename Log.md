@@ -136,6 +136,39 @@ Started issue #24, “Staff accounts and sign-in,” on `feature/issue-24-staff-
 - Issue: #14 — Require glass specifications during initial order creation
 - Issue: #13 — Manage order items and calculating pricing (Customers and Orders milestone)
 - Issues: #18–#20 — Physical Tracking
-- Issue: #24 — Staff accounts and sign-in (Production Workflow milestone)
+- Issue: #24 — Staff accounts and sign-in (Production Workflow milestone, merged)
+- Issue: #25 — Departments and production steps (Production Workflow milestone, in progress)
 - Commit or tag: `bb61ef4` (required initial specifications); `feac237` (saved order-item quantity/pricing editing)
-- Pull request: #15 (initial specifications), #16 (saved order-item editing), #21 (physical tracking records), #22 (order release), and #23 (tracking display), all merged; issue #24 is in progress on `feature/issue-24-staff-accounts`
+- Pull request: #15 (initial specifications), #16 (saved order-item editing), #21 (physical tracking records), #22 (order release), and #23 (tracking display), all merged; issue #24 merged, and issue #25 is in progress on `feature/issue-25-departments-production-steps`
+
+#### Issue #25 update
+
+Implemented department management, staff assignments to multiple departments, and configuration for eight stable standard production-step types. The additive migration seeds the agreed departments and gives each step a one-working-day delay target. Administrators and Supervisors can configure departments and step defaults in the new Production setup view; checklist generation, scans, audits, queues, and readiness remain out of scope for this issue. API tests (35), API/web builds, local migration status, seeded-row counts, and a live API integration check passed. The integration check verified department CRUD, assignments, step updates, reference guards, and Production Staff role denial; temporary accounts/data were removed and the seeded step was restored. Browser and user verification are pending.
+
+The standard step codes remain fixed so later checklist generation can rely on stable codes; names, default departments, and delay targets are editable. Arbitrary step-type creation is not included.
+
+- Branch: `feature/issue-25-departments-production-steps`
+- Migration: `20261129114007_departments_production_setup`
+- Pull request: None
+
+## 2026-12-03 — Custom Production Steps and Workflow Ordering
+
+### What We Tried
+
+The user reviewed the Production setup screen and asked to create custom production steps, then specified that each new step should be placed in the standard workflow order.
+
+### What Happened
+
+Added custom-step creation for Administrators and Supervisors. A custom step has a name, default department, delay target, and insertion position (at the beginning or after an existing step). Steps have stable generated codes and a persisted sequence position. Newly created steps join the standard workflow for all future orders. Applied additive migration `20261204001645_add_custom_production_steps`, preserving the eight initial standard steps and assigning their agreed order. API tests (35), API/web builds, migration checks, and live API checks passed. The integration check verified insertion at the beginning and after an existing step, contiguous ordering, and Production Staff role denial; temporary accounts/steps were removed and the initial sequence restored.
+
+### What We Decided
+
+Custom steps are facility-wide defaults included on every future order, not optional per-order selections. When creating one, a manager chooses where it belongs in the standard order. For issue #26, an order-specific workflow can reorder generated steps before production starts, but cannot add or remove steps. The existing eight steps remain the initial defaults.
+
+### Related Work
+
+- Issue: #25 — Departments and production steps (Production Workflow milestone)
+- Branch: `feature/issue-25-departments-production-steps`
+- Migrations: `20261129114007_departments_production_setup`, `20261204001645_add_custom_production_steps`
+- Commit or tag: None
+- Pull request: None
