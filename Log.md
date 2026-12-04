@@ -151,7 +151,7 @@ The standard step codes remain fixed so later checklist generation can rely on s
 - Migration: `20261129114007_departments_production_setup`
 - Pull request: None
 
-## 2026-12-03 — Custom Production Steps and Workflow Ordering
+## 2026-12-03 — Production Steps and Checklists
 
 ### What We Tried
 
@@ -170,5 +170,27 @@ Custom steps are facility-wide defaults included on every future order, not opti
 - Issue: #25 — Departments and production steps (Production Workflow milestone)
 - Branch: `feature/issue-25-departments-production-steps`
 - Migrations: `20261129114007_departments_production_setup`, `20261204001645_add_custom_production_steps`
+- Commit or tag: `d6ae35c`
+- Pull request: #32 (merged)
+
+### Issue #26 update — Automatically Create Checklists
+
+#### What We Tried
+
+Implemented checklist generation during order release, including a focused local API/database verification for pane and unit tasks, order-specific reordering, and preserved setup defaults.
+
+#### What Happened
+
+Release now creates pane tasks for cutting, heat treatment, holes, facility-work treatments, edge work, and painting. Each physical unit gets one Lamination and/or Insulation task when applicable, with all associated gap numbers in the task details. Each order snapshots step name, department, delay target, task scope, and sequence. A marked paint treatment generates a separate Painting task whose detail names the treatment and Side A or Side B. Order details display the generated workflow and individual tasks. Administrators may reorder the existing workflow before production starts; adding/removing steps is disallowed, and pane work remains before assembly with lamination before insulation. The checklist is read-only until an administrator selects Edit workflow; reorder controls then appear, Save appears after a change, and Cancel discards edits. The migration was applied locally; 44 API tests, both production builds, schema checks, and the local integration check passed. The web production build and `git diff --check` also passed after this UI follow-up. All temporary records were removed and the global step default was restored.
+
+#### What We Decided
+
+The user chose an explicit catalog flag for identifying painting treatments and preserving their selected pane side on generated tasks. Order-specific reordering preserves the dependency that pane work precedes unit assembly and that lamination precedes insulation. Issue #27 must set the generated task’s `startedAt` timestamp on the first production scan so reordering locks at production start.
+
+#### Related Work
+
+- Issue: #26 — Automatically create checklists (Production Workflow milestone)
+- Branch: `feature/issue-26-automatically-create-checklists`
+- Migration: `20261204004407_automatically_create_checklists`
 - Commit or tag: None
 - Pull request: None
