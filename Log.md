@@ -216,3 +216,103 @@ The user chose SSE so scans made from one signed-in account can appear live in o
 - Migrations: `20261204014217_record_production_scans`, `20261204020534_add_outgoing_handoff_staging`
 - Commit: `5ec985e`
 - Pull request: #34 (merged)
+
+### Issue #28 update — Audited Checklist Changes
+
+#### What We Tried
+
+Implemented the authorized checklist edits requested for issue #28 and added the existing Glass make / description to the collapsed order list.
+
+#### What Happened
+
+Administrators and Supervisors can update pending task details, change the department assigned to a checklist step, and add or remove checklist tasks. Each edit requires a reason and writes an audit record with the actor, timestamp, target, and before/after values. Administrator-only checklist reordering remains available before production starts and now also requires a reason and creates an audit record. Task details and removals are blocked after production activity; a step's department is locked once any task in that step starts. Scan events remain separate from checklist-content audit records. The order list now displays up to two existing line-item descriptions while collapsed, with additional lines indicated.
+
+All 59 API tests passed, both API and web production builds passed, Prisma validation passed, both additive migrations were applied locally, all 13 migrations are up to date, and `git diff --check` passed. The Orders register now spans the workspace width for every staff role; the Administrator-only Create an order and Add a customer forms are collapsed below it and can be expanded. Selecting a saved customer to edit automatically expands the customer form. The web build and whitespace check passed after these layout changes. Signed-in browser verification remains pending.
+
+#### What We Decided
+
+Checklist content editing is limited to Administrators and Supervisors; Production Staff continue to record production scans but cannot edit checklist content. Department changes apply at the checklist-step level, matching the existing data model, and are blocked after any work in that step starts. Started or scanned tasks cannot be modified or removed, preserving scan history. No checklist backfill is performed for previously released orders that do not already have generated checklists.
+
+#### Related Work
+
+- Issue: #28 — Allow authorized checklist changes with reasons and audit history
+- Branch: `feature/issue-28-edit-checklists`
+- Migrations: `20261206104846_checklist_content_audit`, `20261206112200_audit_checklist_reordering`
+- Commit or tag: None
+- Pull request: None
+
+### Heat-Treatment Alternatives Follow-up
+
+#### What We Tried
+
+The user clarified that Tempering and Heat Strength are alternative treatments handled by the same department, not sequential work that every pane receives.
+
+#### What Happened
+
+Production steps can now be assigned to tempered or heat-strengthened panes. A uniform-treatment order gets only its matching step with a task for each pane; a mixed-treatment order gets separate Tempering and Heat Strength steps, each with matching pane tasks. Generic Heat Treatment steps remain a fallback for treatment types without a dedicated step. The production setup UI exposes this applicability, and migration `20261206120000_heat_treatment_step_alternatives` marks the existing custom Tempering and standard Heat Strength steps accordingly.
+
+All 61 API tests passed; API and web production builds passed; Prisma validation passed; the new migration was applied locally and Prisma reports 14 migrations up to date. A read-only database check confirmed the two existing steps have the expected treatment types. Existing released checklists retain their snapshots and are not rewritten.
+
+#### What We Decided
+
+Show one treatment step when all treated panes use the same treatment. For mixed orders, show separate steps for each treatment, with tasks only for matching panes. Both steps may route to the same department.
+
+#### Related Work
+
+- Issue: None; follow-up to issue #28
+- Commit or tag: None
+- Pull request: None
+
+### Issue #29 update — Department Queues and Delays
+
+#### What We Tried
+
+Implemented authenticated department queues by reusing the existing production-scan eligibility rules, and added weekday-based delay calculations and a queue workspace.
+
+#### What Happened
+
+Production Staff see queues only for assigned departments; Administrators and Supervisors see all departments. Queues include work that can be acted on under the existing sequential workflow rules, with order and physical-item details, current status, due date, and configured delay target. Staged and in-progress tasks are flagged late only after the target is exceeded; elapsed weekdays skip weekends and the delay clock restarts on each scan. The workspace refreshes after scan updates, SSE reconnection, manual refresh, and once per minute.
+
+Orders past their due calendar date are also flagged and sorted ahead of other work, with the oldest due orders first. Department summaries count unique late orders. Existing task-delay flags remain in place.
+
+Added a small clipboard button beside each pane or unit barcode so staff can copy the identifier directly from the queue.
+
+All 66 API tests passed, both API and web production builds passed, and `git diff --check` passed. Live role-based browser and database integration checks remain pending.
+
+A spacing follow-up gives the queue guidance and production-scan task guidance separate vertical space. The queue page now places its refreshed date beside “Your Department Queues” in the main title instead of showing a separate update line. Web builds and whitespace checks passed after these adjustments.
+
+#### What We Decided
+
+The queue follows existing scan eligibility rather than introducing a second definition of actionable work. Delay targets count Monday through Friday, ignore holidays, and restart on every scan, consistent with the existing delay requirement. An order becomes overdue the calendar day after its due date; overdue orders sort before tasks flagged only by their work-delay target.
+
+#### Related Work
+
+- Issue: #29 — Show departments queues and delays (Production Workflow milestone)
+- Branch: `feature/issue-29-department-queues`
+- Migration: None
+- Commit or tag: None
+- Pull request: None
+
+### Issue #30 update — Show Overall Readiness
+
+#### What We Tried
+
+Added a derived production-readiness summary to order API responses and the order register, based on the status of pane- and unit-level checklist tasks.
+
+#### What Happened
+
+An order is marked Ready to ship only after release, when it has a generated checklist and every task is Ready. Incomplete orders show completed and total production-task counts. Unreleased and cancelled orders are distinguished, and previously released orders without generated checklists show Checklist unavailable rather than being incorrectly marked ready. Readiness refreshes after production scans, SSE reconnection, and checklist task additions/removals.
+
+All 69 API tests passed; API and web production builds passed; `git diff --check` passed. A read-only query against the local database confirmed the new checklist aggregation and response serialization. No database migration was needed.
+
+#### What We Decided
+
+The user confirmed production readiness is reached before packing. Packing and shipping records are not included in this issue.
+
+#### Related Work
+
+- Issue: #30 — Show overall readiness (Production Workflow milestone)
+- Branch: `feature/issue-30-overall-readiness`
+- Migration: None
+- Commit or tag: None
+- Pull request: None
