@@ -7,7 +7,9 @@ Designing a centralized website that manages customer glass orders for a glass m
 
 ## Project Overview
 
-Add a short description of the project and its current scope here.
+Glassworks is a web-based order management system for tracking glass orders from customer details and specifications through production. It generates production checklists, supports department queues and pane scans, highlights overdue work, and shows whether production is complete before packing and shipping.
+
+Built with React and TypeScript, an Express API, and PostgreSQL.
 
 ## Wiki Navigation
 
